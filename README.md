@@ -13,6 +13,22 @@ FarmSaarthi is a vernacular crop-advice web app for Indian farmers. A farmer pic
 
 They can also upload a photo of their crop, which is stored in **Azure cloud storage** and shown in a per-district gallery. The app can be installed on a phone and still shows the last advice without internet.
 
+| Start page | Advice for Ludhiana, Punjab | Hindi on a phone |
+| --- | --- | --- |
+| ![Start page](docs/screenshots/home.png) | ![Action cards with live weather](docs/screenshots/advice.png) | ![Hindi interface on a phone](docs/screenshots/mobile-hindi.png) |
+
+Screenshots are from a local run without Azure keys (so translation and read-aloud use the built-in fallbacks), with live Open-Meteo weather.
+
+## Tech stack
+
+| Part | Tools |
+| --- | --- |
+| Web app | Python 3.12, Flask 3, gunicorn, Jinja templates, vanilla JavaScript, service worker (PWA) |
+| Model | scikit-learn Random Forest on pandas/NumPy, plus season, region and soil rules |
+| Azure | App Service (F1), Blob Storage, Table Storage, Translator, AI Speech |
+| Other data | Open-Meteo weather, data.gov.in (Agmarknet prices, Kisan Call Centre answers), Web Push via pywebpush |
+| Tests and CI | pytest (128 tests, 3 of them need the Azurite emulator), GitHub Actions for tests, deployment and the daily alert run |
+
 ## Features
 
 - **13 languages**: English, Hindi, Telugu, Tamil, Marathi, Kannada, Punjabi, Bengali, Gujarati, Malayalam, Assamese, Urdu (right-to-left) and Odia. Text that isn't hand-written, and all advice and alerts, is translated with **Azure Translator**.
@@ -198,3 +214,7 @@ GitHub Actions runs the full suite, including the emulator round trip, on every 
 - **Crop names in those datasets** (`data/market_names.json`) were checked against the live API on 19 November 2026. Every Kisan Call Centre name has records, and every mandi name had prices that day except arhar and rajma. Run `scripts/check_market_names.py` to check again.
 - **data.gov.in ignores requests that use Python's default User-Agent**, so the client sends `FarmSaarthi/1.0` (see `datagov.py`).
 - **Scheme facts** (amounts, premium limits, the 72-hour loss-reporting rule) were checked against PIB releases in November 2026. They can change, so the page links to each official site.
+
+## Credits
+
+The first prototype (a Flask app with a crop model, district data and the IEEE paper draft, March 2026) was committed by [prasunet](https://github.com/prasunet). From November 2026 Lovish Gautam moved it to Azure and added photo uploads, live weather, the 25-crop model, action cards, read-aloud, mandi prices, Kisan Call Centre answers, weather alerts, the schemes page and the test suite.
